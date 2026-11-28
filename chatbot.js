@@ -359,7 +359,8 @@ async function handle(req, res, pathname, method, h) {
     // Serve listing images referenced in chat cards (stored as data URLs in the DB).
     const img = pathname.match(/^\/api\/chat\/image\/([^/]+)$/);
     if (method === 'GET' && img) {
-        const item = readDB().items.find(i => i.id === img[1]);
+        const db = await readDB();
+        const item = db.items.find(i => i.id === img[1]);
         const m = item && /^data:(image\/(?:png|jpeg|jpg|webp));base64,(.+)$/s.exec(item.image || '');
         if (!m) return send(res, 404, { error: 'Image not found.' });
         res.writeHead(200, { 'Content-Type': m[1], 'Cache-Control': 'public, max-age=300' });
@@ -385,7 +386,7 @@ async function handle(req, res, pathname, method, h) {
     if (!last || last.role !== 'user' || !last.content.trim()) return send(res, 400, { error: 'Please type a message.' });
     if (last.content.length > MAX_MESSAGE_CHARS) return send(res, 400, { error: `Messages can be up to ${MAX_MESSAGE_CHARS} characters.` });
 
-    const db = readDB();
+    const db = await readDB();
     const text = last.content;
 
     // Live data for this message

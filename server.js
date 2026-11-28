@@ -4,13 +4,10 @@ const path = require('path');
 const crypto = require('crypto');
 const { URL } = require('url');
 const chatbot = require('./chatbot');
+const { connectDB, readDB, writeDB } = require('./database');
 const ROOT = __dirname;
 const PUBLIC = path.join(ROOT, 'public');
 
-const DATA_DIR = path.join(ROOT, 'data');
-const DB_PATH = path.join(DATA_DIR, 'db.json');
-
-fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const PORT = Number(process.env.PORT || 3000); 
 
@@ -29,22 +26,6 @@ const mime = {
     '.webp': 'image/webp'
 };
 
-function readDB() {
-    try {
-        const db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
-        db.users ||= [];
-        db.items ||= [];
-        db.requests ||= [];
-        db.questions ||= [];
-        return db;
-    } catch {
-        return { users: [], items: [], requests: [], questions: [] };
-    }
-}
-
-function writeDB(db) {
-    fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2));
-}
 
 function send(res, status, data, headers = {}) {
     res.writeHead(status, {
@@ -172,7 +153,7 @@ async function route(req, res) {
                 if (!/^\d{10}$/.test(phone)) {
                     return send(res, 400, { error: 'Enter your registered 10-digit phone number.' });
                 }
-                const db = readDB();
+                const db = await readDB();
                 user = db.users.find(x => String(x.phone || '').replace(/\D/g, '') === phone);
 
                 if (!user) {
@@ -188,7 +169,7 @@ async function route(req, res) {
                 }
 
                 user.lastLoginAt = new Date().toISOString();
-                writeDB(db);
+                await writeDB(db);
             }
 
             const token = crypto.randomBytes(32).toString('hex');
@@ -248,7 +229,7 @@ async function route(req, res) {
                 });
             }
 
-            const db = readDB();
+            const db = await readDB();
 
             if (db.users.some(x => String(x.phone || '').replace(/\D/g, '') === phoneDigits)) {
                 return send(res, 409, { error: 'This phone number is already registered. Use a different number.' });
@@ -268,7 +249,7 @@ async function route(req, res) {
             };
 
             db.users.push(user);
-            writeDB(db);
+            await writeDB(db);
 
             const token = crypto.randomBytes(32).toString('hex');
             sessions.set(token, user);
@@ -308,7 +289,7 @@ async function route(req, res) {
                 return send(res, 403, { error: 'Admins only.' });
             }
 
-            const db = readDB();
+            const db = await readDB();
             const idx = db.users.findIndex(x => x.id === delUser[1]);
 
             if (idx < 0) {
@@ -334,7 +315,7 @@ async function route(req, res) {
                 if (s.id === gone.id) sessions.delete(t);
             }
 
-            writeDB(db);
+            await writeDB(db);
 
             return send(res, 200, {
                 ok: true,
@@ -351,7 +332,7 @@ async function route(req, res) {
                 return send(res, 403, { error: 'Admins only.' });
             }
 
-            const db = readDB();
+            const db = await readDB();
 
             const users = db.users.map(x => ({
                 id: x.id,
@@ -388,7 +369,7 @@ async function route(req, res) {
                 });
             }
 
-            const db = readDB();
+            const db = await readDB();
 
             const owns = r => {
                 const item = db.items.find(i => i.id === r.itemId);
@@ -432,7 +413,7 @@ async function route(req, res) {
                 });
             }
 
-            const db = readDB();
+            const db = await readDB();
 
             db.requests.forEach(r => {
                 const item = db.items.find(i => i.id === r.itemId);
@@ -443,14 +424,14 @@ async function route(req, res) {
                 }
             });
 
-            writeDB(db);
+            await writeDB(db);
 
             return send(res, 200, { ok: true });
         }
 
         // ITEMS LIST
         if (method === 'GET' && pathname === '/api/items') {
-            const db = readDB();
+            const db = await readDB();
             const u = getSession(req);
             const view = url.searchParams.get('view');
 
@@ -576,9 +557,9 @@ async function route(req, res) {
                 });
             }
 
-            const db = readDB();
+            const db = await readDB();
             db.items.unshift(item);
-            writeDB(db);
+            await writeDB(db);
 
             return send(res, 201, {
                 item: { ...item, canDelete: true }
@@ -592,7 +573,7 @@ async function route(req, res) {
             const u = requireUser(req, res);
             if (!u) return;
 
-            const db = readDB();
+            const db = await readDB();
             const idx = db.items.findIndex(i => i.id === del[1]);
 
             if (idx < 0) {
@@ -609,7 +590,7 @@ async function route(req, res) {
             }
 
             db.items.splice(idx, 1);
-            writeDB(db);
+            await writeDB(db);
 
             return send(res, 200, { ok: true });
         }
@@ -620,7 +601,7 @@ async function route(req, res) {
             if (!u) return;
             let b;
             try { b = await readBody(req); } catch (e) { return send(res, 400, { error: e.message }); }
-            const db = readDB();
+            const db = await readDB();
             const item = db.items.find(x => x.id === b.itemId && x.kind !== 'card');
             if (!item) return send(res, 404, { error: 'Borrowable item not found.' });
             if (item.ownerId === u.id) return send(res, 400, { error: 'You cannot ask a question about your own listing.' });
@@ -629,21 +610,21 @@ async function route(req, res) {
             const question = { id: crypto.randomUUID(), itemId: item.id, itemTitle: item.title,
                 ownerId: item.ownerId, borrowerId: u.id, borrowerName: u.name || u.username,
                 borrowerPhone: u.phone || '', message, createdAt: new Date().toISOString(), read: false };
-            db.questions.push(question); writeDB(db);
+            db.questions.push(question); await writeDB(db);
             return send(res, 201, { ok: true, message: 'Your question/suggestion was sent to the provider.' });
         }
 
         if (method === 'GET' && pathname === '/api/item-questions') {
             const u = requireUser(req, res);
             if (!u) return;
-            const db = readDB();
+            const db = await readDB();
             const incoming = ['owner','admin'].includes(u.role);
             const questions = db.questions.filter(q => incoming ? (u.role === 'admin' || q.ownerId === u.id) : q.borrowerId === u.id)
                 .map(q => ({ id:q.id, itemId:q.itemId, itemTitle:q.itemTitle, borrowerName:q.borrowerName,
                     message:q.message, createdAt:q.createdAt, read:!!q.read }))
                 .sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
             if (incoming) db.questions.forEach(q => { if (q.ownerId === u.id) q.read = true; });
-            if (incoming) writeDB(db);
+            if (incoming) await writeDB(db);
             return send(res, 200, { questions, incoming });
         }
 
@@ -660,7 +641,7 @@ async function route(req, res) {
                 return send(res, 400, { error: e.message });
             }
 
-            const db = readDB();
+            const db = await readDB();
             const item = db.items.find(i => i.id === b.itemId);
 
             if (!item) {
@@ -749,7 +730,7 @@ async function route(req, res) {
             };
 
             db.requests.push(request);
-            writeDB(db);
+            await writeDB(db);
 
             return send(res, 201, {
                 ok: true,
@@ -786,7 +767,7 @@ async function route(req, res) {
                 });
             }
 
-            const db = readDB();
+            const db = await readDB();
 
             const request = db.requests.find(
                 r => r.id === requestStatusRoute[1]
@@ -821,7 +802,7 @@ async function route(req, res) {
             request.processedAt = new Date().toISOString();
             request.read = true;
 
-            writeDB(db);
+            await writeDB(db);
 
             return send(res, 200, {
                 ok: true,
@@ -837,7 +818,7 @@ async function route(req, res) {
             const u = requireUser(req, res);
             if (!u) return;
 
-            const db = readDB();
+            const db = await readDB();
 
             const requests = db.requests
                 .filter(r => r.borrowerId === u.id)
@@ -900,17 +881,25 @@ async function route(req, res) {
         res.end(content);
     });
 }
+async function startServer() {
+    await connectDB();
 
-http.createServer((req, res) => {
-    route(req, res).catch(e => {
-        console.error(e);
+    http.createServer((req, res) => {
+        route(req, res).catch(e => {
+            console.error(e);
 
-        if (!res.headersSent) {
-            send(res, 500, {
-                error: 'Server error. Please try again.'
-            });
-        }
+            if (!res.headersSent) {
+                send(res, 500, {
+                    error: 'Server error. Please try again.'
+                });
+            }
+        });
+    }).listen(PORT, () => {
+        console.log(`BorrowBox running at http://localhost:${PORT}`);
     });
-}).listen(PORT, () => {
-    console.log(`BorrowBox running at http://localhost:${PORT}`);
+}
+
+startServer().catch(error => {
+    console.error('Failed to start BorrowBox:', error);
+    process.exit(1);
 });
