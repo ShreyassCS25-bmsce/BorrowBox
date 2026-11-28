@@ -4,11 +4,15 @@ const path = require('path');
 const crypto = require('crypto');
 const { URL } = require('url');
 const chatbot = require('./chatbot');
-
 const ROOT = __dirname;
 const PUBLIC = path.join(ROOT, 'public');
-const DB_PATH = path.join(ROOT, 'data', 'db.json');
-const PORT = Number(process.env.PORT || 3000);
+
+const DATA_DIR = path.join(ROOT, 'data');
+const DB_PATH = path.join(DATA_DIR, 'db.json');
+
+fs.mkdirSync(DATA_DIR, { recursive: true });
+
+const PORT = Number(process.env.PORT || 3000); 
 
 const admins = new Set(['satvik', 'shreyash', 'shreyansh']);
 const sessions = new Map();
