@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620">
+ <defs><pattern id="grain" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".7" fill="#765034" opacity=".12"/></pattern></defs>
+ <rect width="900" height="620" fill="#d4b98e"/><rect width="900" height="620" fill="url(#grain)"/>
+ <ellipse cx="450" cy="545" rx="300" ry="32" fill="#765034" opacity=".18"/>
+ <!-- open sharing crate -->
+ <path d="M210 265l240-105 240 105-240 112z" fill="#e8d1a9" stroke="#805b38" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M210 265v220l240 105V377z" fill="#b98c5b" stroke="#805b38" stroke-width="8"/>
+ <path d="M690 265v220L450 590V377z" fill="#956a43" stroke="#805b38" stroke-width="8"/>
+ <path d="M246 285v176l204 89V379z" fill="#d4ad79" opacity=".8"/><path d="M654 285v176l-204 89V379z" fill="#a77a4e" opacity=".8"/>
+ <!-- camera -->
+ <path d="M315 230h125l22 28h64v100H290V258h24z" fill="#344438" stroke="#28372d" stroke-width="7"/>
+ <circle cx="382" cy="307" r="43" fill="#d7c29b" stroke="#26372d" stroke-width="12"/><circle cx="382" cy="307" r="23" fill="#789078" stroke="#25372d" stroke-width="6"/>
+ <!-- book -->
+ <path d="M480 190l115 22v116l-115-22z" fill="#f4e6c9" stroke="#805b38" stroke-width="7"/><path d="M495 210l83 16M495 229l83 16M495 248l83 16" stroke="#b18d61" stroke-width="5"/>
+ <!-- small plant/tool -->
+ <path d="M580 180q-38-55 5-82 30 38-5 82zm10 8q5-62 60-61-4 48-60 61z" fill="#486447" stroke="#314b35" stroke-width="5"/><path d="M588 183v65" stroke="#765034" stroke-width="9"/>
+ <path d="M285 492l165 72 165-72" fill="none" stroke="#f1dfbd" stroke-width="8" opacity=".8"/>
+ <rect x="275" y="420" width="350" height="58" rx="4" fill="#f8ecd4" stroke="#a94f32" stroke-width="4" stroke-dasharray="10 7" transform="rotate(-4 450 449)"/>
+ <text x="450" y="458" text-anchor="middle" font-family="Georgia,serif" font-size="27" font-weight="bold" letter-spacing="2" fill="#493323" transform="rotate(-4 450 449)">BORROW · SHARE · REUSE</text>
+</svg>

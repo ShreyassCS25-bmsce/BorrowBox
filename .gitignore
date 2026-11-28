@@ -1,0 +1,7 @@
+
+.env
+.env.*
+!.env.example
+node_modules/
+data/db.json
+data/db-backup.json

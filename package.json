@@ -1,0 +1,8 @@
+{
+  "name": "borrowbox",
+  "version": "2.0.0",
+  "description": "BorrowBox item lending marketplace with role-based access",
+  "main": "server.js",
+  "scripts": {"start": "node server.js", "check-ai": "node chatbot.js"},
+  "engines": {"node": ">=18"}
+}

@@ -1,0 +1,148 @@
+/* BorrowBot — floating AI assistant, styled to match the BorrowBox kraft-paper /
+   "postal label" look. Every selector is prefixed .bb-chat so existing pages are
+   untouched. The site's global `button` rules (brown fill, hover lift, shadow) are
+   neutralised inside the widget and each button is styled explicitly below.
+   Change the palette in the variables on .bb-chat. */
+.bb-chat{
+  --paper:#f5efdf; --paper2:#fffaf0; --ink:#39291d; --muted:#6f766c;
+  --brown:#765034; --brown-dark:#593b27; --brown-line:#5c3d28; --tan:#b18d61;
+  --line:#d9c9aa; --dash:#a47b4d; --orange:#c77942; --label:#f2e3c5;
+  --ok:#285b37; --ok-bg:#dcebdc; --warn:#805719; --warn-bg:#f6ead0; --bad:#9a3928; --bad-bg:#f4dfd8;
+  position:fixed; right:22px; bottom:22px; z-index:90; color:var(--ink); line-height:1.45;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.bb-chat *{box-sizing:border-box}
+.bb-chat button{font:inherit;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.bb-chat button:hover{transform:none}
+
+/* ---------- launcher ---------- */
+.bb-chat button.bb-chat-launch{
+  position:relative;width:62px;height:62px;padding:0;display:grid;place-items:center;
+  background:var(--brown);color:var(--paper2);border:2px solid var(--brown-line);border-radius:14px;
+  box-shadow:3px 4px 0 var(--tan);transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.bb-chat button.bb-chat-launch:hover{background:var(--brown-dark);transform:translateY(-2px);box-shadow:3px 6px 0 var(--tan)}
+.bb-chat button.bb-chat-launch:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.bb-chat-launch .ic-bot,.bb-chat-launch .ic-close{position:absolute;inset:0;display:grid;place-items:center;transition:transform .25s ease,opacity .2s ease}
+.bb-chat-launch svg{width:34px;height:34px;display:block}
+.bb-chat-launch .ic-close{opacity:0;transform:rotate(-80deg) scale(.6)}
+.bb-chat-launch .ic-close svg{width:26px;height:26px}
+.bb-chat.is-open .bb-chat-launch .ic-bot{opacity:0;transform:rotate(80deg) scale(.6)}
+.bb-chat.is-open .bb-chat-launch .ic-close{opacity:1;transform:none}
+
+/* stamp-style hint, like the site's .stamp */
+.bb-chat-tip{
+  position:absolute;right:76px;bottom:16px;white-space:nowrap;background:var(--paper2);color:var(--ink);
+  border:2px dashed var(--orange);padding:8px 12px;font-weight:800;font-size:13px;transform:rotate(-2deg);
+  animation:bbTip .5s .6s both;pointer-events:none;
+}
+.bb-chat.is-open .bb-chat-tip,.bb-chat.tip-seen .bb-chat-tip{display:none}
+@keyframes bbTip{from{opacity:0;transform:translateX(8px) rotate(-2deg)}to{opacity:1;transform:rotate(-2deg)}}
+
+/* ---------- window ---------- */
+.bb-chat-win{
+  position:absolute;right:0;bottom:80px;width:390px;max-width:calc(100vw - 28px);height:600px;max-height:calc(100dvh - 120px);
+  display:flex;flex-direction:column;overflow:hidden;background:var(--paper2);
+  border:2px dashed var(--dash);border-radius:18px;box-shadow:0 18px 44px #34281733,0 12px 30px #34281712;
+  opacity:0;transform:translateY(16px) scale(.96);transform-origin:bottom right;visibility:hidden;pointer-events:none;
+  transition:opacity .22s ease,transform .25s cubic-bezier(.2,.9,.3,1.1),visibility 0s linear .25s;
+}
+.bb-chat.is-open .bb-chat-win{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition-delay:0s}
+
+.bb-chat-head{display:flex;align-items:center;gap:12px;padding:13px 14px 13px 15px;background:var(--brown);color:var(--paper2);border-bottom:2px solid var(--brown-line)}
+.bb-chat-avatar{width:42px;height:42px;border-radius:10px;background:var(--paper2);color:var(--brown);display:grid;place-items:center;flex:none;border:2px solid var(--brown-line);box-shadow:2px 3px 0 var(--tan)}
+.bb-chat-avatar svg{width:28px;height:28px}
+.bb-chat-title{flex:1;min-width:0}
+.bb-chat-title strong{display:block;font-family:Georgia,"Times New Roman",serif;font-size:18px;letter-spacing:-.2px}
+.bb-chat-title span{font-size:12px;opacity:.9;display:flex;align-items:center;gap:6px}
+.bb-chat-title span:before{content:"";width:7px;height:7px;border-radius:50%;background:#8fd19e;box-shadow:0 0 0 3px #8fd19e40}
+.bb-chat .bb-chat-head button{
+  height:34px;padding:0 11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:800;
+  background:var(--label);color:var(--ink);border:2px dashed var(--dash);border-radius:3px;box-shadow:none;transition:background .15s ease;
+}
+.bb-chat .bb-chat-head button:hover{background:#ead6ae;box-shadow:none;transform:none}
+.bb-chat .bb-chat-head .bb-x{width:34px;padding:0;font-size:15px}
+
+/* ---------- messages ---------- */
+.bb-chat-body{
+  flex:1;overflow-y:auto;padding:16px 14px 6px;scroll-behavior:smooth;overscroll-behavior:contain;
+  background-color:var(--paper);background-image:radial-gradient(#8d77531a .7px,transparent .7px);background-size:8px 8px;
+}
+.bb-msg{display:flex;flex-direction:column;margin-bottom:14px;max-width:88%;animation:bbIn .25s ease both}
+.bb-msg.user{align-items:flex-end;margin-left:auto}
+.bb-msg.bot{align-items:flex-start}
+@keyframes bbIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.bb-bubble{padding:10px 13px;border-radius:14px;font-size:14px;word-wrap:break-word;overflow-wrap:anywhere}
+.bb-msg.user .bb-bubble{background:var(--brown);color:var(--paper2);border:2px solid var(--brown-line);border-bottom-right-radius:4px;box-shadow:2px 3px 0 var(--tan)}
+.bb-msg.bot .bb-bubble{background:var(--paper2);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:4px;box-shadow:0 4px 12px #34281712}
+.bb-msg.err .bb-bubble{background:var(--bad-bg);border-color:#e3b9ae;color:var(--bad)}
+.bb-bubble p{margin:0}.bb-bubble p+p{margin-top:6px}
+.bb-bubble ul{margin:6px 0 0;padding-left:18px}
+.bb-time{font-size:11px;color:var(--muted);margin:4px 4px 0}
+.bb-note{font-size:12px;color:var(--warn);background:var(--warn-bg);border:1px dashed #cfa862;padding:7px 10px;margin-top:6px;border-radius:3px}
+.bb-chat button.bb-retry{
+  margin-top:7px;padding:6px 13px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;
+  background:var(--label);color:var(--ink);border:2px dashed var(--dash);border-radius:3px;box-shadow:none;
+}
+.bb-chat button.bb-retry:hover{background:#ead6ae;box-shadow:none;transform:none}
+
+/* typing */
+.bb-typing .bb-bubble{display:flex;gap:5px;align-items:center;padding:14px 15px}
+.bb-typing i{width:7px;height:7px;border-radius:50%;background:var(--tan);animation:bbDot 1.2s infinite ease-in-out}
+.bb-typing i:nth-child(2){animation-delay:.18s}.bb-typing i:nth-child(3){animation-delay:.36s}
+@keyframes bbDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+
+/* quick actions — "postal label" chips */
+.bb-quick{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:2px 0 14px}
+.bb-chat .bb-quick button{
+  justify-content:flex-start;text-align:left;padding:10px 11px;font-size:13px;font-weight:800;line-height:1.3;color:var(--ink);
+  background:var(--label);border:2px dashed var(--dash);border-radius:3px;box-shadow:2px 3px 0 var(--tan);
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.bb-chat .bb-quick button:hover{background:#ead6ae;transform:translateY(-2px);box-shadow:2px 5px 0 var(--tan)}
+
+/* product cards — echo the site's listing cards */
+.bb-cards{display:flex;flex-direction:column;gap:9px;margin-top:8px;width:100%}
+.bb-card{display:flex;gap:10px;background:var(--paper2);border:2px dashed var(--dash);border-radius:6px;padding:7px;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}
+.bb-card:hover{transform:translateY(-2px);box-shadow:0 8px 16px #34281722}
+.bb-card img,.bb-card .bb-ph{width:68px;height:68px;border-radius:4px;object-fit:cover;flex:none;background:#e3dac6;border:1px solid var(--line)}
+.bb-card .bb-ph{display:grid;place-items:center;font-size:24px}
+.bb-card-info{min-width:0;display:flex;flex-direction:column;gap:2px}
+.bb-card-info b{font-family:Georgia,"Times New Roman",serif;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb-card-info small{color:var(--muted);font-size:12px}
+.bb-price{color:#315b42;font-weight:900;font-size:14px}
+.bb-pill{align-self:flex-start;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px}
+.bb-pill.available{background:var(--ok-bg);color:var(--ok)}
+.bb-pill.borrowed,.bb-pill.ended{background:var(--bad-bg);color:var(--bad)}
+.bb-pill.upcoming{background:var(--warn-bg);color:var(--warn)}
+
+/* ---------- composer ---------- */
+.bb-chat-foot{padding:10px 12px 12px;background:var(--paper2);border-top:2px dashed var(--dash)}
+.bb-form{display:flex;gap:8px;align-items:flex-end}
+.bb-form textarea{
+  flex:1;resize:none;min-height:42px;max-height:96px;padding:10px 12px;font-size:14px;color:var(--ink);
+  background:#fffdf7;border:1px solid #d4c5a8;border-radius:8px;outline:none;
+}
+.bb-form textarea:focus{border-color:var(--brown);box-shadow:0 0 0 3px #76503426}
+.bb-chat button.bb-send{
+  width:42px;height:42px;padding:0;flex:none;display:grid;place-items:center;
+  background:var(--brown);color:var(--paper2);border:2px solid var(--brown-line);border-radius:3px;box-shadow:2px 3px 0 var(--tan);
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease,opacity .15s ease;
+}
+.bb-chat button.bb-send:hover:not(:disabled){background:var(--brown-dark);transform:translateY(-2px);box-shadow:2px 5px 0 var(--tan)}
+.bb-chat button.bb-send:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:2px 3px 0 var(--tan)}
+.bb-send svg{width:19px;height:19px}
+.bb-foot-note{font-size:11px;color:var(--muted);text-align:center;margin-top:8px}
+
+/* ---------- tablet / mobile ---------- */
+@media(min-width:601px) and (max-width:900px){.bb-chat-win{height:560px}}
+@media(max-width:600px){
+  .bb-chat{right:14px;bottom:14px}
+  .bb-chat button.bb-chat-launch{width:56px;height:56px}
+  .bb-chat-launch svg{width:30px;height:30px}
+  .bb-chat-tip{display:none}
+  .bb-chat-win{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:none;height:min(88dvh,720px);max-height:none;border-radius:18px 18px 0 0;border-bottom:0;transform-origin:bottom center}
+  .bb-chat.is-open .bb-chat-launch{display:none}
+  .bb-form textarea{font-size:16px} /* prevents iOS zoom on focus */
+}
+@media(prefers-reduced-motion:reduce){.bb-chat *{animation:none!important;transition:none!important}}
